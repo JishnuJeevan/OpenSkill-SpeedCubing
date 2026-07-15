@@ -1,0 +1,5 @@
+- [Memory location](memory/memory-location.md) — use this local folder, not the global memory store, for this project
+- [Analysis-first workflow](memory/workflow-analysis-first.md) — defer OpenSkill param/design choices to data validation, not upfront reasoning
+- [Python env](memory/workflow-python-env.md) — plain `.venv`, not conda; don't install without being asked
+- [Project status](memory/project-status.md) — as of 2026-07-15, resume at Phase 0 in `todo.md`
+- [Sibling report reference](memory/reference-sibling-report.md) — `docs/report.md` is the methodology template for Phase 2

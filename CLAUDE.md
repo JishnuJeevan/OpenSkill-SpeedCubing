@@ -135,8 +135,14 @@ dependency.
 
 ## Status / suggested build order
 
-Scaffolded 2026-07-15, no pipeline code yet. Suggested order, mirroring the sibling
-project's proven approach (data analysis first, validate before building UI):
+Scaffolded 2026-07-15, no pipeline code yet. A phased step-by-step plan lives in
+`todo.md` (repo root) — check there and `.claude/MEMORY.md` (this project's
+local memory index — **not** the global `~/.claude` memory store, per user
+instruction) when picking this project back up. A plain `venv` exists at `.venv/`
+(not conda) but has nothing installed yet.
+
+Suggested order, mirroring the sibling project's proven approach (data analysis
+first, validate before building UI):
 
 1. **Core pipeline module** (`analysis/pipeline.py` or similar): load
    competitions/results/persons/events, sort chronologically, and implement the

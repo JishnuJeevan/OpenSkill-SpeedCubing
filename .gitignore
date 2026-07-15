@@ -12,3 +12,6 @@ venv/
 
 # OS
 .DS_Store
+
+# Claude Code local machine-specific settings (not the shared memory/config)
+.claude/settings.local.json
