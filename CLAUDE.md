@@ -41,6 +41,33 @@ made-up formula.
 
 ## Core Design Decisions
 
+### Why build a rating system at all, when cubing has objective times
+Unlike chess — which has no objective skill measure and needs Elo purely to
+manufacture one — cubing already has an objective measure (solve time). This raises
+the fair question of whether a rating system adds anything at all. It does, because
+a rating and a time answer two different questions:
+
+- **A time answers "how fast are you."** WCA's own Persons/Rankings pages already
+  answer this via best single/average — no new system needed there.
+- **A time cannot, by itself, answer "have you beaten this specific person."** Two
+  times from different competitions, different scrambles, different days (sometimes
+  years apart) aren't a head-to-head result — there's no direct comparison to read
+  off. The only way to know who's better *right now*, across the whole competitor
+  pool, is through the chain of shared competitive results — wins and losses
+  propagated transitively across everyone who has ever competed together. That
+  transitive comparison is exactly what a Plackett-Luce rating computes and a raw
+  time cannot.
+
+**Corollary — rating tracks demonstrated results, not latent ability.** Because
+rating only moves via actual head-to-head outcomes, a competitor's rating can only
+exceed a rival's once they've actually placed above that rival in a shared round.
+Getting objectively faster in practice (e.g. dropping a solve time from 12s to 9s)
+does nothing to a rating until it's cashed in against a higher-rated competitor in
+an actual round — and even then, no particular time is required, only placing
+ahead on the day. This is a restatement, from the ratings side, of the field-access
+limitation below: rating is gated by *proven* wins over stronger competitors, not by
+raw ability that never gets the chance to face them.
+
 ### Why rank-only (no time value used)
 A competitor who averages 4 seconds will beat one who averages 10 seconds in
 essentially every round they share (barring a bad DNF/pop). Win/loss and finishing
@@ -139,7 +166,9 @@ Scaffolded 2026-07-15, no pipeline code yet. A phased step-by-step plan lives in
 `todo.md` (repo root) — check there and `.claude/MEMORY.md` (this project's
 local memory index — **not** the global `~/.claude` memory store, per user
 instruction) when picking this project back up. A plain `venv` exists at `.venv/`
-(not conda) but has nothing installed yet.
+(not conda); `openskill` (v6.0.0) was installed 2026-07-16 to run a worked
+5-competitor/2-competition example — nothing else installed yet, no pipeline
+code written.
 
 Suggested order, mirroring the sibling project's proven approach (data analysis
 first, validate before building UI):

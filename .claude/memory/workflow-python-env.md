@@ -8,9 +8,10 @@ metadata:
 This project uses a plain Python `venv` at `.venv/` in the repo root (created
 2026-07-15 with system Python 3.9.6), not conda, even though conda is available on
 the user's system — chosen specifically to avoid flooding the user's main/global
-environment with libraries. Nothing is installed in it yet as of creation; install
-packages (starting with `openskill`) only when the user is ready to move to that
-step, not preemptively.
+environment with libraries. `openskill` (v6.0.0) was installed 2026-07-16, once the
+user was actively working through Phase 0 examples that needed it — nothing else is
+installed. Continue to install new packages only when the user is actively moving
+to that step, not preemptively.
 
 **Why:** User explicitly asked for an isolated env and specified venv over conda,
 and asked that nothing be installed until requested.

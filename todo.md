@@ -5,16 +5,23 @@ the analysis below is validated, per `CLAUDE.md`.
 
 ## Phase 0 — Understand OpenSkill (no code)
 
-- [ ] Confirm the mental model: OpenSkill's `PlackettLuce` *is* the formula (unlike
+- [x] Confirm the mental model: OpenSkill's `PlackettLuce` *is* the formula (unlike
       the sibling project, we are not deriving one from scratch). Each competitor has
       `mu` (skill estimate) and `sigma` (uncertainty). `.rate()` takes one round's full
-      finishing order and updates everyone in that round at once.
-- [ ] Install the library (`pip install openskill`) and read through `openskill.me`
+      finishing order and updates everyone in that round at once. Confirmed in-chat
+      2026-07-16 via a worked 5-competitor/2-competition example run through the
+      real library (not hand-derived), plus tracing the actual `_compute` internals
+      (beta, tau, c, omega/delta) for one round to see exactly where mu/sigma numbers
+      come from. Also settled: no calendar-time/inactivity decay exists in OpenSkill
+      (unlike Glicko) — accepted as-is, a returning competitor's rating corrects via
+      results, not a decay heuristic.
+- [x] Install the library (`pip install openskill`) and read through `openskill.me`
       docs enough to know: how `Rating` objects work, what `.rate()` expects as input
       (list of teams-of-one, ordered/ranked), and what the tunable params
       (`mu`, `sigma`, `beta`, `tau`, `limit_sigma`) do at a high level. Deep parameter
       tuning is explicitly deferred to the analysis phase (decided in-chat
-      2026-07-15) — don't hand-pick values yet.
+      2026-07-15) — don't hand-pick values yet. Installed 2026-07-16 (v6.0.0) in
+      `.venv/`.
 
 ## Phase 1 — Build the initial pipeline (best-guess defaults, to be validated)
 
