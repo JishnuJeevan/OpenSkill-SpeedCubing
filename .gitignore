@@ -2,6 +2,9 @@
 data/*
 !data/README.md
 
+# Generated pipeline output
+analysis/output/
+
 # Python
 __pycache__/
 *.pyc

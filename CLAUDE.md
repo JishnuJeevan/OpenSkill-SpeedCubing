@@ -2,6 +2,13 @@
 
 This file provides guidance to Claude Code when working in this repository.
 
+> **PROJECT CONCLUDED 2026-07-17.** This project was stopped, not paused — see
+> "Addendum (2026-07-17): why this project was stopped" at the end of this file
+> before doing any further work here. The rest of this file is kept as historical
+> record of the reasoning that led to building it, which the addendum then
+> overturns. Do not resume Phase 2 or build the website without directly
+> addressing the addendum's argument first.
+
 ## Project Overview
 
 This is a **greenfield implementation project**: a public, continuously-updating,
@@ -160,31 +167,154 @@ is captured in this file; the "sibling project" references above are historical
 context (why this project exists, what it deliberately does differently), not a live
 dependency.
 
-## Status / suggested build order
+## Status / suggested build order (historical — see addendum below)
 
-Scaffolded 2026-07-15, no pipeline code yet. A phased step-by-step plan lives in
-`todo.md` (repo root) — check there and `.claude/MEMORY.md` (this project's
-local memory index — **not** the global `~/.claude` memory store, per user
-instruction) when picking this project back up. A plain `venv` exists at `.venv/`
-(not conda); `openskill` (v6.0.0) was installed 2026-07-16 to run a worked
-5-competitor/2-competition example — nothing else installed yet, no pipeline
-code written.
+Scaffolded 2026-07-15. Phase 0 (understand OpenSkill) and Phase 1 (build the
+pipeline) from `todo.md` were both completed 2026-07-16/17: `analysis/pipeline.py`
+does the full chronological replay (verified against real data — WC1982 through
+mid-2026, 14,996 competitions, 42,486 rounds, for 3x3 alone) and
+`analysis/report.py` generates a searchable/filterable HTML leaderboard from its
+output. Both work correctly. Phase 2 (validation) was then started informally —
+a correlation check between the resulting rating and WCA's official average
+time — and that check is what produced the finding in the addendum below that
+ended the project. See `todo.md` for the full done/not-done detail of Phases 0–1;
+it's accurate and worth keeping if this reasoning is ever revisited, since the
+pipeline itself isn't wrong, it's just answering a question that turned out not
+to be worth asking. Phases 2 (remainder) and 3 (website) were never started.
 
-Suggested order, mirroring the sibling project's proven approach (data analysis
-first, validate before building UI):
+Suggested order this project followed, mirroring the sibling project's proven
+approach (data analysis first, validate before building UI) — kept here as
+context for the addendum, not as forward-looking guidance:
 
-1. **Core pipeline module** (`analysis/pipeline.py` or similar): load
+1. **Core pipeline module** (`analysis/pipeline.py`): load
    competitions/results/persons/events, sort chronologically, and implement the
    per-event replay loop described above using `openskill`'s `PlackettLuce` model.
-2. **Validation notebook**: run the replay for one event (3x3 is the natural first
-   choice — largest dataset, most name-recognizable competitors to sanity-check
-   against) and compare the resulting rating order against WCA's own official
-   `world_rank` for that event, the same ground-truth approach the sibling project
-   used throughout its analysis. Also worth checking: does the known field-access
-   limitation (see above) show up concretely in the real data, the way it did for
-   Tanish Dhiman/Yiheng Wang in the sibling project's accumulation-based attempts?
-   Expect it to, since it's structural — but confirm rather than assume.
-3. **Cold-start / population-prior notebook**: derive and validate the global prior
-   per event before trusting early-history ratings.
-4. Repeat the replay for remaining events once 3x3 looks right.
-5. Website, after the analysis above is validated — not before.
+2. **Validation**: run the replay for one event (3x3 — largest dataset, most
+   name-recognizable competitors) and compare the resulting rating order against
+   WCA's own official ranking, the same ground-truth approach the sibling project
+   used throughout its analysis. This is the step that surfaced the addendum's
+   finding.
+3. **Cold-start / population-prior notebook**: never reached.
+4. Repeat the replay for remaining events: never reached.
+5. Website: never reached.
+
+## Addendum (2026-07-17): why this project was stopped
+
+**Verdict: rating is the wrong tool for cubing, not just an under-validated one.**
+This isn't a Phase 2 tuning problem (bad prior, wrong tie handling, needs more
+data) — it's a category error in the original premise, caught by re-examining
+the "why build a rating system at all" argument in Core Design Decisions above
+against what a rating system is actually *for*.
+
+### The argument that held up until now
+That section's justification was: a raw time can't answer "have you beaten this
+specific person," only a chain of transitive head-to-head results can, so a
+Plackett-Luce rating adds something time alone can't. True in a narrow technical
+sense. Turned out to be practically irrelevant.
+
+### Why chess needs Elo and cubing doesn't
+Elo-family ratings (Elo itself, Glicko, TrueSkill, OpenSkill) exist to solve one
+specific problem: extracting a stable skill estimate from *noisy, discrete*
+outcomes, in a domain with no direct measurement of skill. Chess is exactly that
+domain — a single game's result is only loosely coupled to underlying skill:
+preparation, nerves, a single tactical blunder, or a bad matchup style can flip a
+result regardless of the rating gap, and *form itself is volatile* — a player's
+true strength can swing hard over months. The concrete example that clarified
+this: Magnus Carlsen-successor-tier player Gukesh D peaked at world rank 3, then
+dropped to rank 26 (plausibly stress/burnout after winning the World
+Championship), and is now being challenged by a rank-4 player; earlier, as a
+rank-13 player entering the Candidates, Gukesh beat rank-2 (Caruana) and rank-3
+(Nakamura) on his way to winning it. That kind of result — a meaningfully
+lower-rated player beating multiple higher-rated players in the same event — is
+unremarkable in chess. Elo/TrueSkill/OpenSkill's whole design is built to model
+exactly that uncertainty.
+
+Cubing doesn't have that uncertainty to model. An average-of-5 is a low-noise,
+near-deterministic measurement: given two competitors' real average times, you
+already know who wins essentially every round they share, barring a rare
+DNF/pop. There is no cubing equivalent of a rank-13 player beating rank-2 and
+rank-3 in the same event absent a mistake — and mistakes are the rare exception,
+not, as in chess, close to the median outcome between closely-matched players.
+Nor does cubing skill exhibit chess-style *form volatility*: it's a motor skill,
+not a psychological/preparation-dependent one, and it's sticky — a competitor
+who takes years off typically needs only days of practice to return near their
+old level (regression is rare; being *overtaken* by others who kept training is
+the normal failure mode, not your own rating collapsing the way Gukesh's did).
+A system built to model volatility that doesn't exist there is solving a problem
+cubing doesn't have, while discarding the one high-fidelity signal (time) it
+does have.
+
+### The access asymmetry makes it worse, not just redundant
+Even setting the volatility argument aside, the field-access bias this project's
+Core Design Decisions already flagged as a known, accepted limitation turns out
+to be structurally worse here than in chess. Modern chess rating (Lichess/chess.com)
+mostly solved geographic/access barriers with instant online matchmaking against
+the whole world; a WCA rating can only move via physical, costly, travel-gated
+competitions, which most competitors have limited access to. There's no
+equivalent fix available for cubing short of the sport itself changing.
+
+### Empirical confirmation, not just theory
+A quick correlation check (2026-07-17, `analysis/pipeline.py --event 333` with
+`start_mu=1500`, joined against `ranks_average.tsv`'s official average time,
+n=275,066 rated competitors with a valid average) backs this up directly:
+
+| Scope | n | Pearson r | Spearman ρ |
+|---|---|---|---|
+| World | 275,066 | −0.219 | −0.495 |
+| Africa | 4,547 | −0.274 | −0.516 |
+| Asia | 86,591 | −0.209 | −0.511 |
+| Europe | 66,109 | −0.225 | −0.428 |
+| North America | 75,817 | −0.232 | −0.523 |
+| Oceania | 13,540 | −0.247 | −0.510 |
+| South America | 28,462 | −0.248 | −0.486 |
+| USA | 58,402 | −0.226 | −0.505 |
+| China | 27,062 | −0.196 | −0.494 |
+| India | 18,778 | −0.235 | −0.550 |
+| Poland | 6,375 | −0.217 | −0.385 |
+| Australia | 11,443 | −0.247 | −0.525 |
+
+Only moderate everywhere — and the moderate part turns out to be explainable.
+Filtering by rounds played (a proxy for how much competitive access a person has
+had) shows why:
+
+| Min rounds played | n | Pearson r | Spearman ρ |
+|---|---|---|---|
+| ≥1 (everyone) | 275,066 | −0.219 | −0.495 |
+| ≥5 | 67,864 | −0.421 | −0.781 |
+| ≥10 | 35,535 | −0.492 | −0.824 |
+| ≥20 | 17,578 | −0.561 | −0.827 |
+| ≥50 | 6,024 | −0.661 | −0.837 |
+
+Correlation strengthens sharply and monotonically with rounds played, plateauing
+around ρ ≈ −0.83 — never reaching nearer 1.0 even for the most established
+competitors. That residual gap is explainable by DNFs/pops and by rounds-played
+still being a limited, access-gated sample, not by genuine week-to-week skill
+volatility of the kind Elo is built to track. The weak world-level number is
+this project's own Phase 2 checklist item ("does the field-access limitation
+show up concretely in the real data... confirm rather than assume") answered:
+yes, concretely, and severely enough — most of the rated population's "rating"
+is measuring participation count, not speed — to undermine the project, not
+just flag a caveat for it.
+
+### Conclusion
+Given cubing already has an objective, low-noise, directly comparable skill
+measurement (time) that predicts competitive outcomes reliably on its own, and
+given cubing skill doesn't exhibit the kind of volatility a rating system is
+built to model, a Plackett-Luce/Elo-family rating is the wrong tool for this
+domain — not an under-tuned instance of the right one. This matches the sibling
+project's original call to reject a chess-Elo-style rating (see "Relationship to
+the sibling project" above) — this project was built to double-check that
+rejection, and the data confirms it was correct.
+
+**If this idea is ever proposed again** (by a future session, a future
+collaborator, anyone), it needs to engage with this addendum directly — what,
+specifically, is different about the new proposal that avoids the volatility
+argument and the access-asymmetry argument above — not just re-attempt the same
+approach hoping for a different validation outcome. Absent that, the answer is
+no.
+
+**What's still here, for reference**: `analysis/pipeline.py` (chronological
+Plackett-Luce replay, works correctly) and `analysis/report.py` (searchable HTML
+leaderboard generator, works correctly) are functionally sound tools — they were
+just answering a question, in this domain, that wasn't worth answering. No
+further work is planned on either.

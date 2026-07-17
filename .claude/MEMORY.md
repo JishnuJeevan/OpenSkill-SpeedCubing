@@ -1,6 +1,6 @@
 - [Memory location](memory/memory-location.md) — use this local folder, not the global memory store, for this project
 - [Analysis-first workflow](memory/workflow-analysis-first.md) — defer OpenSkill param/design choices to data validation, not upfront reasoning
 - [Python env](memory/workflow-python-env.md) — plain `.venv`, not conda; `openskill` installed 2026-07-16
-- [Project status](memory/project-status.md) — as of 2026-07-16, Phase 0 done, resume at Phase 1 in `todo.md`
+- [Project status](memory/project-status.md) — CONCLUDED 2026-07-17: rating is wrong for cubing, don't resume without reading CLAUDE.md addendum
 - [Sibling report reference](memory/reference-sibling-report.md) — `docs/report.md` is the methodology template for Phase 2
 - [Rigor over approximation](memory/feedback-rigor-over-approximation.md) — run real code/trace library internals when explaining algorithms, don't approximate
